@@ -5,7 +5,7 @@
 
 'use strict';
 
-var summernote = require('ZedGuiEditorConfiguration');
+var glossaryTranslationField = require('./glossary-translation-field');
 
 const GLOSSARY_SELECT_MARGIN_TOP = 159;
 const GLOSSARY_SELECT_MARGIN_LEFT = 230;
@@ -133,9 +133,9 @@ function showAutoComplete(formId, searchType) {
                 keyTranslation.val(keyContent);
 
                 keyInput.val(data[this.value].key);
-                $(keyInput.closest('.row').find('#cms_glossary_translation')).summernote('destroy');
-                $(keyInput.closest('.row').find('#cms_glossary_translation')).summernote(
-                    summernote.getConfig(keyContent),
+                glossaryTranslationField.fillTranslationField(
+                    keyInput.closest('.row').find('#cms_glossary_translation'),
+                    keyContent,
                 );
             });
 

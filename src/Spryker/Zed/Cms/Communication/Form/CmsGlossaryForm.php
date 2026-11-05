@@ -7,6 +7,7 @@
 
 namespace Spryker\Zed\Cms\Communication\Form;
 
+use Spryker\Zed\Gui\Communication\Form\Type\RichTextEditorType;
 use Spryker\Zed\Kernel\Communication\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
@@ -94,6 +95,8 @@ class CmsGlossaryForm extends AbstractType
      * @var string
      */
     public const FIELD_FK_LOCALE = 'fk_locale';
+
+    protected const string LEGACY_HTML_EDITOR_CLASS = 'html-editor';
 
     public function configureOptions(OptionsResolver $resolver): void
     {
@@ -232,22 +235,22 @@ class CmsGlossaryForm extends AbstractType
      */
     protected function addTranslationField(FormBuilderInterface $builder)
     {
-        $builder->add(static::FIELD_TRANSLATION, TextareaType::class, [
+        $builder->add(static::FIELD_TRANSLATION, $this->getTranslationFieldType(), $this->getTranslationFieldOptions([
             'label' => 'Content',
             'constraints' => [
                 new NotBlank(),
             ],
-            'attr' => [
-                'class' => 'html-editor',
-            ],
             'sanitize_xss' => true,
             'allowed_attributes' => ['style'],
             'allowed_html_tags' => ['iframe'],
-        ]);
+        ]));
 
         return $this;
     }
 
+    /**
+     * @return array<\Symfony\Component\Validator\Constraint>
+     */
     protected function getPlaceholderConstants(): array
     {
         $placeholderConstraints = [
@@ -271,5 +274,40 @@ class CmsGlossaryForm extends AbstractType
     public function getBlockPrefix(): string
     {
         return 'cms_glossary';
+    }
+
+    /**
+     * @phpstan-return class-string<\Symfony\Component\Form\FormTypeInterface>
+     */
+    protected function getTranslationFieldType(): string
+    {
+        if ($this->isGuiRichTextEditorTypeAvailable()) {
+            return RichTextEditorType::class;
+        }
+
+        return TextareaType::class;
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     *
+     * @return array<string, mixed>
+     */
+    protected function getTranslationFieldOptions(array $options): array
+    {
+        if ($this->isGuiRichTextEditorTypeAvailable()) {
+            return $options;
+        }
+
+        return $options + [
+            'attr' => [
+                'class' => static::LEGACY_HTML_EDITOR_CLASS,
+            ],
+        ];
+    }
+
+    protected function isGuiRichTextEditorTypeAvailable(): bool
+    {
+        return class_exists(RichTextEditorType::class);
     }
 }
