@@ -13,12 +13,19 @@ use Orm\Zed\Url\Persistence\SpyUrl;
 use Orm\Zed\Url\Persistence\SpyUrlQuery;
 use Spryker\Zed\Cms\Communication\Controller\RedirectController;
 use Spryker\Zed\Cms\Communication\Form\DeleteCmsRedirectForm;
-use Spryker\Zed\Cms\Persistence\CmsQueryContainer;
 use Spryker\Zed\Gui\Communication\Table\AbstractTable;
 use Spryker\Zed\Gui\Communication\Table\TableConfiguration;
 
 class CmsRedirectTable extends AbstractTable
 {
+    protected const string COL_ID_URL = 'id_url';
+
+    protected const string COL_FROM_URL = 'from_url';
+
+    protected const string COL_TO_URL = 'to_url';
+
+    protected const string COL_STATUS = 'status';
+
     /**
      * @var string
      */
@@ -42,24 +49,24 @@ class CmsRedirectTable extends AbstractTable
     protected function configure(TableConfiguration $config): TableConfiguration
     {
         $config->setHeader([
-            SpyUrlTableMap::COL_ID_URL => 'ID',
-            SpyUrlTableMap::COL_URL => 'From Url',
-            CmsQueryContainer::TO_URL => 'To Url',
-            SpyUrlRedirectTableMap::COL_STATUS => 'Status',
+            static::COL_ID_URL => 'ID',
+            static::COL_FROM_URL => 'From Url',
+            static::COL_TO_URL => 'To Url',
+            static::COL_STATUS => 'Status',
             static::ACTIONS => static::ACTIONS,
         ]);
 
         $config->addRawColumn(static::ACTIONS);
 
         $config->setSortable([
-            SpyUrlTableMap::COL_ID_URL,
-            SpyUrlTableMap::COL_URL,
+            static::COL_ID_URL,
+            static::COL_FROM_URL,
         ]);
 
         $config->setSearchable([
             SpyUrlTableMap::COL_ID_URL,
             SpyUrlTableMap::COL_URL,
-            CmsQueryContainer::TO_URL => 'to_url',
+            SpyUrlRedirectTableMap::COL_TO_URL,
             SpyUrlRedirectTableMap::COL_STATUS,
         ]);
 
@@ -73,10 +80,10 @@ class CmsRedirectTable extends AbstractTable
 
         foreach ($urlCollection as $urlEntity) {
             $results[] = [
-                SpyUrlTableMap::COL_ID_URL => $urlEntity->getIdUrl(),
-                SpyUrlTableMap::COL_URL => $urlEntity->getUrl(),
-                CmsQueryContainer::TO_URL => $urlEntity->getSpyUrlRedirect()->getToUrl(),
-                SpyUrlRedirectTableMap::COL_STATUS => $urlEntity->getSpyUrlRedirect()->getStatus(),
+                static::COL_ID_URL => $urlEntity->getIdUrl(),
+                static::COL_FROM_URL => $urlEntity->getUrl(),
+                static::COL_TO_URL => $urlEntity->getSpyUrlRedirect()->getToUrl(),
+                static::COL_STATUS => $urlEntity->getSpyUrlRedirect()->getStatus(),
                 static::ACTIONS => $this->buildLinks($urlEntity),
             ];
         }
@@ -91,8 +98,12 @@ class CmsRedirectTable extends AbstractTable
      */
     protected function getUrlCollection(TableConfiguration $config)
     {
+        $urlQuery = $this->urlQuery
+            ->withColumn(SpyUrlTableMap::COL_ID_URL, static::COL_ID_URL)
+            ->withColumn(SpyUrlTableMap::COL_URL, static::COL_FROM_URL);
+
         /** @phpstan-var array<\Orm\Zed\Url\Persistence\SpyUrl> */
-        return $this->runQuery($this->urlQuery, $config, true);
+        return $this->runQuery($urlQuery, $config, true);
     }
 
     protected function buildLinks(SpyUrl $urlEntity): string

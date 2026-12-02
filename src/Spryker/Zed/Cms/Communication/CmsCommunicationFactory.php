@@ -13,7 +13,6 @@ use Spryker\Zed\Cms\Communication\Form\CmsRedirectForm;
 use Spryker\Zed\Cms\Communication\Form\DataProvider\CmsGlossaryFormDataProvider;
 use Spryker\Zed\Cms\Communication\Form\DataProvider\CmsRedirectFormDataProvider;
 use Spryker\Zed\Cms\Communication\Form\DeleteCmsRedirectForm;
-use Spryker\Zed\Cms\Communication\Table\CmsGlossaryTable;
 use Spryker\Zed\Cms\Communication\Table\CmsRedirectTable;
 use Spryker\Zed\Cms\Dependency\Facade\CmsToGlossaryFacadeInterface;
 use Spryker\Zed\Cms\Dependency\Facade\CmsToLocaleFacadeInterface;
@@ -36,14 +35,6 @@ class CmsCommunicationFactory extends AbstractCommunicationFactory
             ->queryUrlsWithRedirect();
 
         return new CmsRedirectTable($urlQuery);
-    }
-
-    public function createCmsGlossaryTable(int $idPage, int $fkLocale, array $placeholders = [], array $searchArray = []): CmsGlossaryTable
-    {
-        $glossaryQuery = $this->getQueryContainer()
-            ->queryGlossaryKeyMappingsWithKeyByPageId($idPage, $fkLocale);
-
-        return new CmsGlossaryTable($glossaryQuery, $idPage, $placeholders, $searchArray);
     }
 
     public function getCmsRedirectForm(array $formData = [], array $formOptions = []): FormInterface

@@ -15,7 +15,6 @@ use Orm\Zed\Cms\Persistence\SpyCmsPage;
 use Spryker\Shared\Cms\CmsConstants;
 use Spryker\Zed\Cms\Business\Exception\MissingPageException;
 use Spryker\Zed\Cms\Communication\Form\CmsGlossaryForm;
-use Spryker\Zed\Cms\Communication\Table\CmsGlossaryTable;
 use Spryker\Zed\Cms\Communication\Table\CmsTableConstants;
 use Spryker\Zed\Cms\Persistence\CmsQueryContainer;
 use Spryker\Zed\Kernel\Communication\Controller\AbstractController;
@@ -52,6 +51,8 @@ class GlossaryController extends AbstractController
      * @var string
      */
     protected const TYPE = 'type';
+
+    protected const string REQUEST_ID_MAPPING = 'id-mapping';
 
     /**
      * @var string
@@ -115,6 +116,8 @@ class GlossaryController extends AbstractController
     }
 
     /**
+     * @deprecated Will be removed without replacement, since the table does no longer exist.
+     *
      * @param \Symfony\Component\HttpFoundation\Request $request
      *
      * @throws \Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException
@@ -127,7 +130,7 @@ class GlossaryController extends AbstractController
             throw new MethodNotAllowedHttpException([Request::METHOD_DELETE], 'This action requires a DELETE request.');
         }
 
-        $idMapping = $this->castId($request->request->get(CmsGlossaryTable::REQUEST_ID_MAPPING));
+        $idMapping = $this->castId($request->request->get(static::REQUEST_ID_MAPPING));
         $idPage = $this->castId($request->request->get(CmsTableConstants::REQUEST_ID_PAGE));
 
         $mappingGlossary = $this->getQueryContainer()
